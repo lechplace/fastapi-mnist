@@ -524,6 +524,8 @@ Otwórz plik `notebooks/02_odpytanie_uslugi.ipynb` i uruchamiaj komórki po kole
 
 Ten notebook **nie używa TensorFlow**. Klient potrzebuje tylko HTTP i JSON — model działa w chmurze. Dlatego notebook 02 zadziała też w Google Colab: wgraj go razem z plikiem `przykladowa_cyfra.png` i wklej adres usługi do zmiennej `URL`.
 
+> **Szybka wersja:** notebook `notebooks/03_szybki_test.ipynb` ma kilka komórek. Sprawdza `/health`, wysyła 8 cyfr z MNIST i pokazuje je z odpowiedzią modelu. Adres usługi wpisujesz w nim na stałe w zmiennej `URL`, więc nie potrzebuje gcloud.
+
 #### 12d. Przeglądarka
 
 Otwórz adres usługi z dopiskiem `/docs`, na przykład `https://mnist-api-123456789012.europe-west1.run.app/docs`. Zobaczysz opis API i wyślesz zapytanie z formularza.
@@ -738,6 +740,7 @@ pyproject.toml / uv.lock      # zależności projektu (uv)
 notebooks/
   01_trening_modelu.ipynb     # trening i zapis modelu
   02_odpytanie_uslugi.ipynb   # odpytanie usługi przykładowym obrazem
+  03_szybki_test.ipynb        # krótki test usługi: /health i 8 cyfr z MNIST
   przykladowa_cyfra.png       # przykładowy obraz cyfry do notebooka 02
 
 00_set_project.sh             # wybór projektu GCP (argument: PROJECT_ID)
