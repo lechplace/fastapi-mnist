@@ -5,7 +5,7 @@ set -euo pipefail
 
 PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
 if [ -z "$PROJECT_ID" ]; then
-    echo "Brak ustawionego projektu. Uruchom najpierw: ./set_project.sh <PROJECT_ID>" >&2
+    echo "Brak ustawionego projektu. Uruchom najpierw: ./00_set_project.sh <PROJECT_ID>" >&2
     exit 1
 fi
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format="value(projectNumber)")

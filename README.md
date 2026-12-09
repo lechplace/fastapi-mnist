@@ -26,7 +26,7 @@ Po kolei:
               ▼
   mnist_model.keras + app.py + Dockerfile
               │
-              │  ./deploy.sh  ─────────────────►  Cloud Build        buduje obraz kontenera
+              │  ./03_deploy.sh  ─────────────────►  Cloud Build        buduje obraz kontenera
               │  (gcloud run deploy --source .)       │
               │                                       ▼
               │                                   Artifact Registry  przechowuje obraz
@@ -221,7 +221,7 @@ Od teraz wszystkie polecenia gcloud będą działać na tym projekcie:
 gcloud config set project "$PROJECT_ID"
 ```
 
-W repozytorium to samo robi skrypt `./set_project.sh "$PROJECT_ID"`.
+W repozytorium to samo robi skrypt `./00_set_project.sh "$PROJECT_ID"`.
 
 #### 5d. Podepnij konto rozliczeniowe
 
@@ -279,7 +279,7 @@ gcloud services enable \
     artifactregistry.googleapis.com
 ```
 
-W repozytorium to samo robi skrypt `./enable_apis.sh`.
+W repozytorium to samo robi skrypt `./01_enable_apis.sh`.
 
 Włączanie trwa zwykle 1–2 minuty. Sprawdź wynik:
 
@@ -314,7 +314,7 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --condition=None
 ```
 
-W repozytorium to samo robi skrypt `./grant_permissions.sh`. Sam odczytuje projekt z konfiguracji gcloud i znajduje jego numer.
+W repozytorium to samo robi skrypt `./02_grant_permissions.sh`. Sam odczytuje projekt z konfiguracji gcloud i znajduje jego numer.
 
 Nowe uprawnienia zaczynają działać po 1–2 minutach.
 
@@ -426,7 +426,7 @@ docker run -p 8080:8080 mnist-api
 ### Krok 11. Wdróż usługę na Cloud Run
 
 ```bash
-./deploy.sh
+./03_deploy.sh
 ```
 
 Skrypt wywołuje jedno polecenie:
@@ -504,7 +504,7 @@ Odpowiedź to `{"status":"healthy"}`. Pierwsze zapytanie może trwać 10–30 se
 #### 12b. Skrypt testowy
 
 ```bash
-./test_request.sh
+./04_test_request.sh
 ```
 
 Skrypt sam znajdzie adres usługi, pobierze cyfrę ze zbioru testowego MNIST i wyśle ją do `/predict`. Wypisze cyfrę, którą rozpoznał model, i jego pewność.
@@ -534,7 +534,7 @@ Otwórz adres usługi z dopiskiem `/docs`, na przykład `https://mnist-api-12345
 2. Wdróż jeszcze raz:
 
    ```bash
-   ./deploy.sh
+   ./03_deploy.sh
    ```
 
 Cloud Run utworzy nową wersję usługi (*rewizję*) i przełączy na nią ruch bez przerwy w działaniu. Adres usługi się nie zmienia.
@@ -594,9 +594,9 @@ Aktualny cennik: <https://cloud.google.com/run/pricing>. Warunki okresu próbneg
 
 Terminal nie widzi jeszcze nowego programu. Zamknij terminal i otwórz go ponownie.
 
-#### `./deploy.sh: Permission denied`
+#### `./03_deploy.sh: Permission denied`
 
-Plik nie ma prawa do uruchamiania. Wpisz `chmod +x *.sh` albo uruchom skrypt przez `bash deploy.sh`.
+Plik nie ma prawa do uruchamiania. Wpisz `chmod +x *.sh` albo uruchom skrypt przez `bash 03_deploy.sh`.
 
 #### `Billing account for project ... is not found` albo `billing must be enabled`
 
@@ -604,7 +604,7 @@ Projekt nie ma podpiętego konta rozliczeniowego. Wróć do [kroku 5d](#5d-podep
 
 #### `PERMISSION_DENIED` albo błąd 403 podczas budowania (np. `does not have storage.objects.get access`)
 
-Konto serwisowe Cloud Build nie ma uprawnień. Wykonaj [krok 7](#krok-7-nadaj-uprawnienia), odczekaj 2 minuty i uruchom `./deploy.sh` ponownie.
+Konto serwisowe Cloud Build nie ma uprawnień. Wykonaj [krok 7](#krok-7-nadaj-uprawnienia), odczekaj 2 minuty i uruchom `./03_deploy.sh` ponownie.
 
 #### W kroku 7: `Service account ...-compute@developer.gserviceaccount.com does not exist`
 
@@ -628,7 +628,7 @@ gcloud run services logs read mnist-api --region europe-west1
 
 Najczęstsze przyczyny widoczne w logach:
 
-- `Memory limit of 1024 MiB exceeded` — za mało pamięci. W pliku `deploy.sh` zmień `--memory 1Gi` na `--memory 2Gi`.
+- `Memory limit of 1024 MiB exceeded` — za mało pamięci. W pliku `03_deploy.sh` zmień `--memory 1Gi` na `--memory 2Gi`.
 - `Unrecognized keyword arguments passed to Dense` — model zapisano inną wersją Keras niż ta w kontenerze. Wytrenuj model przez `uv run jupyter lab` ([krok 9](#krok-9-wytrenuj-model-notebook-01)) albo przywróć model z repozytorium: `git checkout mnist_model.keras`.
 
 #### `No module named 'keras'` (albo `requests`, `matplotlib`) w notebooku
@@ -664,15 +664,15 @@ gcloud billing accounts list
 gcloud billing projects link "$PROJECT_ID" --billing-account=XXXXXX-XXXXXX-XXXXXX
 
 git clone https://github.com/lechplace/fastapi-mnist.git && cd fastapi-mnist
-./set_project.sh "$PROJECT_ID"
-./enable_apis.sh
-./grant_permissions.sh
+./00_set_project.sh "$PROJECT_ID"
+./01_enable_apis.sh
+./02_grant_permissions.sh
 
 # Część B
 uv sync
 uv run jupyter lab          # notebooks/01 — trening, notebooks/02 — odpytanie
-./deploy.sh
-./test_request.sh
+./03_deploy.sh
+./04_test_request.sh
 
 # Sprzątanie
 gcloud projects delete "$PROJECT_ID"
@@ -740,10 +740,10 @@ notebooks/
   02_odpytanie_uslugi.ipynb   # odpytanie usługi przykładowym obrazem
   przykladowa_cyfra.png       # przykładowy obraz cyfry do notebooka 02
 
-set_project.sh                # wybór projektu GCP (argument: PROJECT_ID)
-enable_apis.sh                # włączenie usług Cloud Run, Cloud Build, Artifact Registry
-grant_permissions.sh          # uprawnienia dla konta serwisowego Cloud Build
-deploy.sh                     # wdrożenie na Cloud Run
-test_request.sh               # test wdrożonej usługi
+00_set_project.sh             # wybór projektu GCP (argument: PROJECT_ID)
+01_enable_apis.sh             # włączenie usług Cloud Run, Cloud Build, Artifact Registry
+02_grant_permissions.sh       # uprawnienia dla konta serwisowego Cloud Build
+03_deploy.sh                  # wdrożenie na Cloud Run
+04_test_request.sh            # test wdrożonej usługi
 regenerate_requirements.sh    # generowanie requirements.txt z uv.lock
 ```
