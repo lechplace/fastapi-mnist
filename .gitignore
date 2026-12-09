@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Notebooks — pliki tworzone przy uruchomieniu
+.ipynb_checkpoints/
+notebooks/mnist.npz
+notebooks/sample_request.json

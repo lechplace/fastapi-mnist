@@ -11,3 +11,11 @@ dependencies = [
     "tensorflow>=2.21.0",
     "uvicorn[standard]>=0.47.0",
 ]
+
+[dependency-groups]
+dev = [
+    "jupyterlab>=4.6.7",
+    "matplotlib>=3.11.2",
+    "pillow>=13.0.0",
+    "requests>=2.34.2",
+]
