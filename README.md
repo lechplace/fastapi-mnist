@@ -574,7 +574,7 @@ Otwórz plik `notebooks/02_odpytanie_uslugi.ipynb` i uruchamiaj komórki po kole
 - wyśle obraz z pliku `przykladowa_cyfra.png` — możesz podmienić go na własny rysunek,
 - pokaże, jak usługa reaguje na błędne zapytanie.
 
-Ten notebook **nie używa TensorFlow**. Klient potrzebuje tylko HTTP i JSON — model działa w chmurze. Dlatego notebook 02 zadziała też w Google Colab: wgraj go razem z plikiem `przykladowa_cyfra.png` i wklej adres usługi do zmiennej `URL`.
+Ten notebook **nie używa TensorFlow**. Klient potrzebuje tylko HTTP i JSON — model działa w chmurze. Dlatego notebook 02 zadziała też w Google Colab: otwórz go przyciskiem *Open in Colab* na jego początku i wklej adres usługi do zmiennej `URL`. Plik `przykladowa_cyfra.png` notebook pobierze sam.
 
 > **Szybka wersja:** notebook `notebooks/03_szybki_test.ipynb` ma kilka komórek. Sprawdza `/health`, wysyła 8 cyfr z MNIST i pokazuje je z odpowiedzią modelu. Adres usługi wpisujesz w nim na stałe w zmiennej `URL`, więc nie potrzebuje gcloud.
 
