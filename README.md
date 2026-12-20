@@ -1,5 +1,7 @@
 # Wdrożenie modelu ML w chmurze — przewodnik krok po kroku
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lechplace/fastapi-mnist/blob/main/notebooks/04_calosc_w_colab.ipynb) — całe ćwiczenie w przeglądarce, bez instalowania czegokolwiek: notebook 04 otwiera się w Google Colab prosto z GitHuba.
+
 Ten przewodnik prowadzi Cię od pustego konta Google do działającej usługi w chmurze, która rozpoznaje odręcznie pisane cyfry.
 
 Po kolei:
@@ -49,6 +51,8 @@ Po kolei:
 | `notebooks/02_odpytanie_uslugi.ipynb` | wysyła obraz do usługi i pokazuje odpowiedź                      |
 
 ## Zanim zaczniesz
+
+> **Wolisz nic nie instalować?** Całe ćwiczenie zrobisz w przeglądarce, w Google Colab: [otwórz notebook 04 w Colabie](https://colab.research.google.com/github/lechplace/fastapi-mnist/blob/main/notebooks/04_calosc_w_colab.ipynb). Notebook instaluje gcloud, loguje Cię do Google Cloud (`gcloud auth login --no-launch-browser`), tworzy projekt, sprawdza usługę w Colabie, wdraża ją na Cloud Run, odpytuje i sprząta. Z listy niżej potrzebujesz wtedy tylko konta Google i karty płatniczej (kroki 1–2).
 
 Potrzebujesz:
 
@@ -441,7 +445,7 @@ Notebook:
 - zapisze model do pliku `mnist_model.keras` w głównym katalogu repozytorium (nadpisze model z repozytorium),
 - sprawdzi, czy wersja Keras zgadza się z tą, którą Docker zainstaluje w kontenerze.
 
-> **Dlaczego na swoim komputerze, a nie w Google Colab?** Model zapisany jedną wersją Keras może się nie wczytać w innej. uv instaluje dokładnie te wersje, które trafią do kontenera (plik `requirements.txt`). Colab ma własne, zwykle nowsze wersje — usługa w chmurze mogłaby wtedy nie wystartować.
+> **Dlaczego na swoim komputerze, a nie w Google Colab?** Model zapisany jedną wersją Keras może się nie wczytać w innej. uv instaluje dokładnie te wersje, które trafią do kontenera (plik `requirements.txt`). Colab ma własne, zwykle nowsze wersje — usługa w chmurze mogłaby wtedy nie wystartować. Dlatego notebook 04, zanim zacznie trening w Colabie, instaluje tam wersję Keras z `requirements.txt`.
 
 Wolisz VS Code? Otwórz notebook w VS Code i wybierz kernel z katalogu `.venv` (**Select Kernel → Python Environments → .venv**).
 
@@ -790,6 +794,7 @@ notebooks/
   01_trening_modelu.ipynb     # trening i zapis modelu
   02_odpytanie_uslugi.ipynb   # odpytanie usługi przykładowym obrazem
   03_szybki_test.ipynb        # krótki test usługi: /health i 8 cyfr z MNIST
+  04_calosc_w_colab.ipynb     # całe ćwiczenie w Google Colab, od logowania do sprzątania
   przykladowa_cyfra.png       # przykładowy obraz cyfry do notebooka 02
 
 00_set_project.sh             # wybór projektu GCP (argument: PROJECT_ID)
