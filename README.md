@@ -149,13 +149,14 @@ Potrzebujesz czterech programów:
 2. Wklej po jednej linii. Przy pierwszym użyciu winget zapyta o warunki źródła programów: wpisz `Y`. Gdy Windows zapyta o zgodę na zmiany, potwierdź.
 
 ```powershell
-winget install --id Git.Git -e          # Git i terminal Git Bash
-winget install --id Google.CloudSDK -e  # gcloud CLI
-winget install --id astral-sh.uv -e     # uv: Python i biblioteki
-winget install --id GitHub.cli -e       # gh: GitHub z terminala
+winget install --id Git.Git -e                        # Git i terminal Git Bash
+winget install --id Google.CloudSDK -e --interactive  # gcloud CLI, z oknem instalatora
+winget install --id astral-sh.uv -e                   # uv: Python i biblioteki
+winget install --id GitHub.cli -e                     # gh: GitHub z terminala
 ```
 
-3. Zamknij PowerShell. Od teraz pracujesz w **Git Bash** (menu Start → *Git Bash*).
+3. Przy gcloud otworzy się okno instalatora. Zostaw domyślne opcje, a przy wyborze rodzaju instalacji zaznacz *Single User* (tylko dla Ciebie). Na ostatnim ekranie odznacz uruchomienie `gcloud init`: logujesz się w kroku 4. Jeśli instalator pokaże błąd, przeczytaj go: najczęściej to brak połączenia z siecią albo blokada antywirusa. Gdy nie da się go obejść, użyj Cloud Shell (opis na końcu tego kroku).
+4. Zamknij PowerShell. Od teraz pracujesz w **Git Bash** (menu Start → *Git Bash*).
 
 **macOS** (z [Homebrew](https://brew.sh)):
 
