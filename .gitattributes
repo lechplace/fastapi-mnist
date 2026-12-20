@@ -1,0 +1,2 @@
+# Skrypty .sh zawsze z końcami linii LF, także po git clone na Windowsie (Git Bash).
+*.sh text eol=lf
