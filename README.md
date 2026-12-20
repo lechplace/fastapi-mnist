@@ -54,6 +54,7 @@ Potrzebujesz:
 
 - komputera z macOS, Linuksem albo Windowsem,
 - konta Google, najlepiej **prywatnego** (np. Gmail) — konta firmowe często mają blokady,
+- konta na [github.com](https://github.com) — zalogujesz się na nie programem `gh`,
 - karty płatniczej do weryfikacji konta — w okresie próbnym Google jej nie obciąża,
 - około **3 GB** wolnego miejsca na dysku (Python, TensorFlow, Jupyter).
 
@@ -70,7 +71,7 @@ Część A. Przygotuj Google Cloud (robisz raz):
 - [Krok 1. Załóż konto Google Cloud](#krok-1-załóż-konto-google-cloud)
 - [Krok 2. Włącz rozliczenia i ustaw alert budżetu](#krok-2-włącz-rozliczenia-i-ustaw-alert-budżetu)
 - [Krok 3. Zainstaluj programy](#krok-3-zainstaluj-programy)
-- [Krok 4. Zaloguj się w gcloud](#krok-4-zaloguj-się-w-gcloud)
+- [Krok 4. Zaloguj się w gcloud i gh](#krok-4-zaloguj-się-w-gcloud-i-gh)
 - [Krok 5. Utwórz projekt i wybierz go](#krok-5-utwórz-projekt-i-wybierz-go)
 - [Krok 6. Włącz usługi (API)](#krok-6-włącz-usługi-api)
 - [Krok 7. Nadaj uprawnienia](#krok-7-nadaj-uprawnienia)
@@ -146,16 +147,27 @@ Potrzebujesz czterech programów:
 **Windows** (winget w PowerShellu):
 
 1. Otwórz PowerShell **zwykłym kliknięciem, nie jako administrator**. Wiersz powinien zaczynać się od `PS C:\Users\…`. Jeśli widzisz `PS C:\WINDOWS\system32`, to okno administratora: zamknij je i otwórz zwykłe.
-2. Wklej po jednej linii. Przy pierwszym użyciu winget zapyta o warunki źródła programów: wpisz `Y`. Gdy Windows zapyta o zgodę na zmiany, potwierdź.
+2. Zainstaluj Gita, uv i gh. Wklej po jednej linii. Przy pierwszym użyciu winget zapyta o warunki źródła programów: wpisz `Y`. Gdy Windows zapyta o zgodę na zmiany, potwierdź.
 
 ```powershell
-winget install --id Git.Git -e                        # Git i terminal Git Bash
-winget install --id Google.CloudSDK -e --interactive  # gcloud CLI, z oknem instalatora
-winget install --id astral-sh.uv -e                   # uv: Python i biblioteki
-winget install --id GitHub.cli -e                     # gh: GitHub z terminala
+winget install --id Git.Git -e       # Git i terminal Git Bash
+winget install --id astral-sh.uv -e  # uv: Python i biblioteki
+winget install --id GitHub.cli -e    # gh: GitHub z terminala
 ```
 
-3. Przy gcloud otworzy się okno instalatora. Zostaw domyślne opcje, a przy wyborze rodzaju instalacji zaznacz *Single User* (tylko dla Ciebie). Na ostatnim ekranie odznacz uruchomienie `gcloud init`: logujesz się w kroku 4. Jeśli instalator pokaże błąd, przeczytaj go: najczęściej to brak połączenia z siecią albo blokada antywirusa. Gdy nie da się go obejść, użyj Cloud Shell (opis na końcu tego kroku).
+3. Zamknij PowerShell i otwórz nowy, też zwykłym kliknięciem: stare okno nie widzi jeszcze uv. Teraz gcloud. Potrzebuje Pythona, a czysty Windows ma w jego miejscu tylko skrót do Sklepu Microsoft. Wtedy instalator gcloud kończy się błędem `Python was not found` i `Failed to install`. Dlatego najpierw Pythona instaluje uv, a zmienna `CLOUDSDK_PYTHON` wskazuje go gcloud:
+
+```powershell
+uv python install 3.12                                # Python 3.12 od uv
+$py = uv python find 3.12                             # ścieżka do python.exe
+setx CLOUDSDK_PYTHON $py                              # gcloud używa tego Pythona, na stałe
+$env:CLOUDSDK_PYTHON = $py                            # i w tym oknie
+winget install --id Google.CloudSDK -e --interactive  # gcloud z oknem instalatora
+```
+
+   `setx` wypisze `SUCCESS: Specified value was saved.` W oknie instalatora gcloud zostaw domyślne opcje i rodzaj instalacji *Single User* (tylko dla Ciebie). Na ostatnim ekranie odznacz uruchomienie `gcloud init`: logujesz się w kroku 4.
+   - Nadal `Python was not found`: wszystkie cztery polecenia przed instalacją gcloud wykonaj jeszcze raz w jednym oknie PowerShella, potem znowu instalację.
+   - Inny błąd: przeczytaj go w oknie instalatora. Najczęściej to brak połączenia z siecią albo blokada antywirusa. Gdy nie da się go obejść, użyj Cloud Shell (opis na końcu tego kroku).
 4. Zamknij PowerShell. Od teraz pracujesz w **Git Bash** (menu Start → *Git Bash*).
 
 **macOS** (z [Homebrew](https://brew.sh)):
@@ -185,7 +197,9 @@ Każde polecenie pokaże numer wersji. Przy gcloud zobaczysz napis `Google Cloud
 >
 > W Cloud Shell wykonasz całą część A, pobierzesz repozytorium (`git clone` z kroku 8) i wdrożysz usługę (krok 11). Notebooki (kroki 9 i 12) uruchamiaj na swoim komputerze.
 
-### Krok 4. Zaloguj się w gcloud
+### Krok 4. Zaloguj się w gcloud i gh
+
+#### 4a. gcloud
 
 ```bash
 gcloud auth login
@@ -205,6 +219,30 @@ gcloud auth list
 Aktywne konto jest oznaczone gwiazdką `*`.
 
 > Przeglądarka się nie otworzyła, bo pracujesz na zdalnym serwerze? Wpisz `gcloud auth login --no-launch-browser`. Otwórz wyświetlony link na swoim komputerze i wklej otrzymany kod do terminala.
+
+#### 4b. gh (GitHub)
+
+```bash
+gh auth login --web --git-protocol https
+```
+
+1. Na pytanie `Authenticate Git with your GitHub credentials? (Y/n)` naciśnij Enter, czyli „tak”. Od teraz `git push` też loguje się przez `gh`.
+2. Terminal pokaże jednorazowy kod, np. `First copy your one-time code: 1A2B-3C4D`.
+3. Naciśnij Enter. W przeglądarce otworzy się GitHub: wpisz kod i zgódź się na dostęp dla GitHub CLI.
+4. Terminal potwierdzi: `✓ Logged in as TWOJA-NAZWA`.
+
+| Opcja | Znaczenie |
+| --- | --- |
+| `--web` | logujesz się w przeglądarce, bez wklejania tokenu |
+| `--git-protocol https` | Git łączy się z GitHubem przez adresy `https://…` |
+
+Sprawdź, na jakie konto loguje się gh:
+
+```bash
+gh auth status
+```
+
+Zobaczysz `Logged in to github.com account TWOJA-NAZWA`. Hasła ani tokenu nie wpisujesz nigdzie ręcznie: gh zapisuje dostęp w systemowym schowku na hasła.
 
 ### Krok 5. Utwórz projekt i wybierz go
 
